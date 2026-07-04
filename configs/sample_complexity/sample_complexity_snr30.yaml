@@ -1,0 +1,40 @@
+# Sample Complexity - Phase Transition (SNR = 30 dB)
+name: sample_complexity_snr30
+description: "Phase transition vs pilot ratio and L (SNR=30 dB)"
+
+# Synthetic channel
+Nr: 32
+Nt: 32
+Nf: 128
+L_paths: 5  # overwritten by grid
+
+# Estimator (only Tucker)
+methods:
+  - tucker
+tucker_iters: 20
+tucker_ranks_by_L: true
+tucker_rank_f_offset: 1
+
+# Grid (L) + sweep (pilot ratio)
+grid_var: L_paths
+grid_values: [2, 3, 5, 8, 10, 15]
+sweep_var: pilot_ratio
+sweep_values: [0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05,
+               0.06, 0.08, 0.10, 0.12, 0.15, 0.20, 0.25]
+
+# Fixed params
+snr_db: 30.0
+pilot_pattern: random
+
+# Monte Carlo
+mc_runs: 100
+base_seed: 42
+
+# Analysis metadata
+success_threshold: 0.01
+
+# Output
+save_results: true
+output_dir: results
+grid_save_aggregate: true
+grid_plot: false

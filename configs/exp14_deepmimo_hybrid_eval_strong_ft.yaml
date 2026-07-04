@@ -1,0 +1,110 @@
+# Experiment 14: DeepMIMO - Tensor-NN strong fine-tuned vs baselines
+
+name: exp14_deepmimo_hybrid_eval_strong_ft
+description: "Pilot ratio sweep with fine-tuned Tensor-NN vs Tucker/CP/LS (DeepMIMO asu_campus_3p5)"
+
+# Channel source
+channel_source: deepmimo
+deepmimo_scenario: asu_campus_3p5
+deepmimo_active_bs: [0]
+deepmimo_user_subsampling: 0.1
+deepmimo_max_ue: 5000
+deepmimo_bandwidth: 50.0e6
+deepmimo_split_mode: random
+deepmimo_split_val_frac: 0.2
+deepmimo_split_seed: 123
+
+# Antenna configuration
+Nr: 16
+Nt: 32
+Nf: 64
+bs_antenna_shape: [8, 4, 1]
+ue_antenna_shape: [4, 4, 1]
+L_paths: 5
+
+# Estimators
+methods:
+  - ls
+  - lmmse
+  - tucker
+  - cp
+  - omp
+  - tensor_nn
+  - tensor_nn_cp
+  - resnet
+
+tucker_ranks: [4, 4, 8]
+tucker_iters: 30
+cp_rank: 5
+cp_iters: 50
+cp_inner: 5
+cp_method: weighted
+
+# LMMSE config
+lmmse_cov_samples: 500
+lmmse_shrinkage: 0.10
+lmmse_diag_load: 1.0e-5
+
+# OMP config
+omp_n_grid_rx: 32
+omp_n_grid_tx: 32
+omp_sparsity: 4
+omp_mode: joint
+
+# Tensor-NN config
+tensor_nn_model_path: results/hybrid_tn_nn_deepmimo_tnguided_globalsnr.pt
+tensor_nn_low_rank_method: tucker
+tensor_nn_tucker_ranks: [4, 4, 4]
+tensor_nn_cp_rank: 5
+tensor_nn_cp_method: projection
+tensor_nn_include_mask: false
+tensor_nn_include_low_rank_input: null
+tensor_nn_residual_scale_mode: none
+tensor_nn_residual_scale_min: 0.0
+tensor_nn_residual_scale_max: 2.0
+tensor_nn_base_channels: 16
+tensor_nn_variants:
+  tensor_nn_cp:
+    model_path: results/hybrid_tn_nn_deepmimo_tnguided_cp_globalsnr.pt
+    low_rank_method: cp
+    cp_rank: 5
+    cp_method: weighted
+    include_mask: false
+    include_low_rank_input: true
+    residual_scale_mode: none
+    residual_scale_min: 0.0
+    residual_scale_max: 2.0
+    base_channels: 16
+method_styles:
+  tensor_nn:
+    label: Tensor-NN(Tucker)
+  tensor_nn_cp:
+    label: Tensor-NN(CP)
+    color: "#ff7f0e"
+    marker: "P"
+    linestyle: "--"
+
+# ResNet config
+resnet_model_path: results/resnet_deepmimo_pure_mask_globalsnr.pt
+resnet_base_channels: 32
+resnet_num_blocks: 4
+resnet_include_mask: true
+
+# Sweep configuration
+sweep_var: pilot_ratio
+sweep_values: [0.02, 0.04, 0.06, 0.08, 0.10, 0.15, 0.20]
+
+# Fixed parameters
+pilot_ratio: 0.08
+snr_db: 10.0
+snr_reference: global
+pilot_pattern: random
+
+# Monte Carlo
+mc_runs: 500
+base_seed: 42
+
+# Output
+save_results: true
+output_dir: results
+plot_results: true

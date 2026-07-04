@@ -1,0 +1,53 @@
+# Experimento 4: Comparação Tucker vs CP
+# Compara os dois métodos tensoriais
+
+name: exp4_tucker_vs_cp
+description: "Comparação Tucker vs CP-ALS para channel estimation"
+
+# Canal
+Nr: 32
+Nt: 32
+Nf: 128
+L_paths: 5
+
+# Estimadores
+methods:
+  - ls
+  - lmmse
+  - tucker
+  - cp
+  - omp
+tucker_ranks: [5, 5, 6]
+tucker_iters: 20
+cp_rank: 5          # Idealmente = L_paths
+cp_iters: 30        # Iterações externas
+cp_inner: 5         # Iterações ALS por ciclo
+cp_method: weighted  # 'projection' (CP-ALS+projeção) ou 'weighted' (CP-WALS)
+
+# LMMSE config
+lmmse_cov_samples: 1000
+lmmse_shrinkage: 0.10
+lmmse_diag_load: 1.0e-5
+
+# OMP config
+omp_n_grid_rx: 32
+omp_n_grid_tx: 32
+omp_sparsity: 4
+omp_mode: joint
+
+# Sweep - vamos variar SNR
+sweep_var: snr
+sweep_values: [-5, 0, 5, 10, 15, 20]
+
+# Fixos
+pilot_ratio: 0.08
+snr_reference: global
+pilot_pattern: random
+
+# Monte Carlo
+mc_runs: 500
+base_seed: 42
+
+# Output
+save_results: true
+output_dir: results

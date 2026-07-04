@@ -1,0 +1,48 @@
+# Experimento 1: NMSE vs Pilot Ratio
+# Varia a fração de pilotos com SNR fixo
+
+name: exp1_pilots
+description: "NMSE vs pilot ratio com SNR=10dB"
+
+# Canal
+Nr: 32
+Nt: 32
+Nf: 128
+L_paths: 5
+
+# Estimadores
+methods:
+  - ls
+  - lmmse
+  - tucker
+  - omp
+tucker_ranks: [4, 4, 6]
+tucker_iters: 20
+
+# LMMSE config
+lmmse_cov_samples: 1000
+lmmse_shrinkage: 0.10
+lmmse_diag_load: 1.0e-5
+
+# OMP config
+omp_n_grid_rx: 32
+omp_n_grid_tx: 32
+omp_sparsity: 4
+omp_mode: joint
+
+# Sweep
+sweep_var: pilot_ratio
+sweep_values: [0.02, 0.04, 0.06, 0.08, 0.10, 0.12, 0.15, 0.20]
+
+# Fixos
+snr_db: 10.0
+snr_reference: global
+pilot_pattern: random
+
+# Monte Carlo
+mc_runs: 500 
+base_seed: 42
+
+# Output
+save_results: true
+output_dir: results
